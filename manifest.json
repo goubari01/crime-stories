@@ -1,0 +1,18 @@
+{
+  "name": "عالم الجريمة والتحريات",
+  "short_name": "قصص الجريمة",
+  "description": "تطبيق يجمع أحدث حلقات التحريات وقصص الجريمة الواقعية",
+  "start_url": "/crime-stories/index.html",
+  "scope": "/crime-stories/",
+  "display": "standalone",
+  "background_color": "#0d1117",
+  "theme_color": "#e63946",
+  "icons": [
+    {
+      "src": "https://flaticon.com",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

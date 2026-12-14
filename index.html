@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تطبيق قصص الجريمة والتحريات</title>
+    <style>
+        :root {
+            --bg-color: #0d1117;
+            --card-bg: #161b22;
+            --text-color: #c9d1d9;
+            --accent-color: #e63946;
+            --border-color: #30363d;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
+        body { background-color: var(--bg-color); color: var(--text-color); padding-bottom: 40px; }
+        header { background-color: var(--card-bg); padding: 16px; text-align: center; border-bottom: 1px solid var(--border-color); position: sticky; top: 0; z-index: 100; }
+        header h1 { font-size: 1.3rem; color: #fff; margin-bottom: 12px; }
+        .tabs { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+        .tab-btn { background-color: #21262d; color: var(--text-color); border: 1px solid var(--border-color); padding: 8px 14px; border-radius: 20px; cursor: pointer; font-size: 0.9rem; }
+        .tab-btn.active { background-color: var(--accent-color); color: #fff; border-color: var(--accent-color); font-weight: bold; }
+        .container { max-width: 900px; margin: 20px auto; padding: 0 14px; }
+        .channel-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .channel-info h2 { font-size: 1.15rem; color: #fff; margin-bottom: 6px; }
+        .channel-info p { font-size: 0.85rem; color: #8b949e; }
+        .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+        .btn {
+            text-decoration: none;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+        }
+        .btn-latest { background-color: var(--accent-color); color: #fff; }
+        .btn-rss { background-color: #21262d; color: #c9d1d9; border: 1px solid var(--border-color); }
+        .feed-box { margin-top: 20px; }
+        .video-item {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 12px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        .video-item img { width: 120px; border-radius: 6px; aspect-ratio: 16/9; object-fit: cover; }
+        .video-item a { color: #fff; text-decoration: none; font-weight: bold; font-size: 0.95rem; display: block; margin-bottom: 6px; }
+        .video-item span { font-size: 0.8rem; color: #8b949e; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>🔍 عالم الجريمة والتحريات</h1>
+    <div class="tabs">
+        <button class="tab-btn active" onclick="showSection('channels', this)">القنوات والتحديثات</button>
+        <button class="tab-btn" onclick="loadLiveFeed(this)">تحديث الحلقات الجديدة الآن 🔄</button>
+    </div>
+</header>
+
+<div class="container" id="channelsSection">
+    <div class="channel-card">
+        <div class="channel-info">
+            <h2>🕵️‍♂️ عبد القادر الخراز (Abdelkader Kharraz)</h2>
+            <p>قصص وتحريات واقعية من ملفات الأمن الوطني المغربي (@kharrazabdelkader)</p>
+        </div>
+        <div class="actions">
+            <a class="btn btn-latest" href="https://www.youtube.com/@kharrazabdelkader/videos" target="_blank">أحدث الحلقات ▶</a>
+        </div>
+    </div>
+
+    <div class="channel-card">
+        <div class="channel-info">
+            <h2>🔎 كيفاش حصل (Kifach 7sal)</h2>
+            <p>تحريات وقصص جرائم مغربية غامضة (@kifach_7sal)</p>
+        </div>
+        <div class="actions">
+            <a class="btn btn-latest" href="https://youtube.com" target="_blank">أحدث الحلقات ▶</a>
+        </div>
+    </div>
+
+    <div class="channel-card">
+        <div class="channel-info">
+            <h2>🎙️ تحريات - كويلي (Kwili)</h2>
+            <p>قصص الجرائم والاختفاءات والغموض حول العالم (@Kwili)</p>
+        </div>
+        <div class="actions">
+            <a class="btn btn-latest" href="https://youtube.com" target="_blank">أحدث الحلقات ▶</a>
+        </div>
+    </div>
+
+    <div class="channel-card">
+        <div class="channel-info">
+            <h2>🧩 غموض جريمة (@ghomod_jarima)</h2>
+            <p>ملفات الجرائم الغامضة والتحقيقات الجنائية</p>
+        </div>
+        <div class="actions">
+            <a class="btn btn-latest" href="https://youtube.com" target="_blank">أحدث الحلقات ▶</a>
+        </div>
+    </div>
+</div>
+
+<div class="container feed-box" id="feedSection" style="display:none;">
+    <p id="feedStatus" style="text-align:center; color:#8b949e; padding:20px;">جاري سحب أحدث الحلقات المرفوعة...</p>
+    <div id="feedList"></div>
+</div>
+
+<script>
+    const RSS_IDS = [
+        { name: 'كيفاش حصل', id: 'UCba41cZm_dgw-NGF_M7UsSw' }
+    ];
+
+    function showSection(sec, btn) {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('channelsSection').style.display = 'block';
+        document.getElementById('feedSection').style.display = 'none';
+    }
+
+    async function loadLiveFeed(btn) {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('channelsSection').style.display = 'none';
+        document.getElementById('feedSection').style.display = 'block';
+        
+        const list = document.getElementById('feedList');
+        const status = document.getElementById('feedStatus');
+        list.innerHTML = '';
+        status.style.display = 'block';
+
+        try {
+            const rss = `https://youtube.com{RSS_IDS[0].id}`;
+            const res = await fetch(`https://rss2json.com{encodeURIComponent(rss)}`);
+            const data = await res.json();
+            status.style.display = 'none';
+            
+            if (data.items) {
+                data.items.forEach(item => {
+                    const vid = item.guid.split(':')[2];
+                    const div = document.createElement('div');
+                    div.className = 'video-item';
+                    div.innerHTML = `
+                        <img src="https://ytimg.com{vid}/hqdefault.jpg">
+                        <div>
+                            <a href="https://youtube.com{vid}" target="_blank">${item.title}</a>
+                            <span>${RSS_IDS[0].name} • ${new Date(item.pubDate).toLocaleDateString('ar-MA')}</span>
+                        </div>
+                    `;
+                    list.appendChild(div);
+                });
+            }
+        } catch (e) {
+            status.innerText = 'تعذر التحديث التلقائي حالياً، استخدم أزرار القنوات المباشرة.';
+        }
+    }
+</script>
+
+</body>
+</html>
